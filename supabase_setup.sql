@@ -41,9 +41,10 @@ create table if not exists public.ki_admin (
   id   int primary key default 1 check (id = 1),
   pin  text not null
 );
--- >>> HIER DEINE EIGENE PIN EINTRAGEN (statt 1234) <<<
-insert into public.ki_admin (id, pin) values (1, '1234')
-on conflict (id) do update set pin = excluded.pin;
+-- Die Admin-PIN steht absichtlich NICHT hier (Repo ist öffentlich).
+-- Nach diesem Skript separat ausführen:
+--   insert into public.ki_admin (id, pin) values (1, 'DEINE-PIN')
+--   on conflict (id) do update set pin = excluded.pin;
 
 -- 2) Sicherheit (RLS) -----------------------------------------
 alter table public.ki_ideas    enable row level security;
