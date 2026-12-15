@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KI-Ideenbox EG-P</title>
+<style>
+  :root{
+    --bg:#f4f4f5; --card:#ffffff; --text:#1a1a1a; --muted:#6b6b70; --line:#e2e2e6;
+    --accent:#bb0a30; --accent-soft:#fbe9ed; --ok:#1d7a46; --warn:#b26a00; --grey:#55555a;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141416; --card:#1f1f23; --text:#f2f2f3; --muted:#a0a0a8; --line:#33333a;
+           --accent:#e0344f; --accent-soft:#3a1a20; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+  header{background:#000;color:#fff;padding:22px 20px}
+  header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header h1{margin:0;font-size:1.5rem;letter-spacing:.3px}
+  header h1 span{color:var(--accent)}
+  header p{margin:4px 0 0;color:#c9c9cf;font-size:.95rem}
+  .wrap{max-width:1100px;margin:0 auto}
+  main{padding:20px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:#1c1c1f;border:1px solid #333;border-radius:10px;padding:8px 14px;text-align:center;min-width:90px}
+  .stat b{display:block;font-size:1.2rem}
+  .stat small{color:#bbb}
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  h2{margin:0 0 12px;font-size:1.15rem}
+  label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 4px}
+  input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--text);font:inherit}
+  textarea{min-height:80px;resize:vertical}
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 14px}
+  .btn{background:var(--accent);color:#fff;font-weight:600}
+  .btn:hover{filter:brightness(1.1)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .btn-full{width:100%;margin-top:14px;padding:12px}
+  details{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+  .inspo{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:var(--accent-soft);color:var(--text);border:1px solid var(--line);border-radius:999px;
+    padding:4px 10px;font-size:.8rem;cursor:pointer}
+  .similar{margin-top:8px;padding:10px;border-radius:10px;background:var(--accent-soft);font-size:.85rem;display:none}
+  .similar ul{margin:6px 0 0;padding-left:18px}
+  .similar a{color:var(--accent);cursor:pointer;text-decoration:underline}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .toolbar input{flex:1 1 200px}
+  .toolbar select{flex:0 1 170px}
+  .idea{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;
+    display:grid;grid-template-columns:70px 1fr;gap:14px}
+  .idea.highlight{outline:3px solid var(--accent)}
+  .vote{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .vote button{width:64px;padding:8px 0;background:var(--accent-soft);color:var(--text);border:1px solid var(--line);font-size:.75rem;line-height:1.2}
+  .vote button.voted{background:var(--accent);color:#fff}
+  .vote b{font-size:1.4rem}
+  .idea h3{margin:0 0 6px;font-size:1.05rem;word-break:break-word}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .tag{font-size:.75rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .status{font-weight:600;color:#fff;border:none}
+  .s-neu{background:var(--grey)} .s-pruefung{background:var(--warn)}
+  .s-umgesetzt{background:var(--ok)} .s-nein{background:#7a1d1d}
+  .lbl{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+  .txt{white-space:pre-wrap;word-break:break-word;margin:2px 0 4px}
+  .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;font-size:.8rem;color:var(--muted)}
+  .comments{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:none}
+  .comment{font-size:.88rem;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .comment b{font-size:.8rem}
+  .cform{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .cform input{flex:1 1 140px}
+  .admin{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}
+  body.is-admin .admin{display:flex}
+  .admin select{width:auto}
+  .empty{text-align:center;color:var(--muted);padding:40px}
+  #toast{position:sticky;bottom:16px;margin:0 auto;max-width:420px;background:#000;color:#fff;padding:12px 16px;
+    border-radius:10px;text-align:center;display:none;z-index:5}
+  .warnbox{font-size:.8rem;background:var(--accent-soft);border-radius:10px;padding:8px 10px;margin-top:10px}
+  footer{text-align:center;color:var(--muted);font-size:.8rem;padding:20px}
+  footer button{background:none;color:var(--muted);text-decoration:underline;padding:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>KI-Ideenbox <span>EG-P</span></h1>
+      <p>Etwas nervt gerade bei der Arbeit? Kurz notieren – vielleicht kann KI helfen.</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="stIdeas">–</b><small>Ideen</small></div>
+      <div class="stat"><b id="stVotes">–</b><small>Stimmen</small></div>
+      <div class="stat"><b id="stDone">–</b><small>umgesetzt</small></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- Formular -->
+    <section class="card" aria-labelledby="fTitle">
+      <h2 id="fTitle">💡 Neue Idee (30 Sekunden)</h2>
+      <form id="ideaForm" novalidate>
+        <label for="title">Kurztitel *</label>
+        <input id="title" maxlength="120" placeholder="z.B. Protokolle schreiben dauert ewig" required>
+        <div id="similar" class="similar" aria-live="polite"></div>
+
+        <label for="problem">Was ist mühsam / wiederholt sich? *</label>
+        <textarea id="problem" maxlength="2000" placeholder="Beschreib kurz die Situation…" required></textarea>
+        <div class="hint">Keine Idee? Inspiration – typische Zeitfresser:</div>
+        <div class="inspo" id="inspo"></div>
+
+        <label for="kiIdea">Wie könnte KI helfen? (optional)</label>
+        <textarea id="kiIdea" maxlength="2000" placeholder="z.B. KI fasst das Meeting automatisch zusammen…"></textarea>
+
+        <details>
+          <summary>Mehr Details (optional)</summary>
+          <div class="row2">
+            <div>
+              <label for="dept">Abteilung</label>
+              <select id="dept"><option value="">–</option><option>EG-P2</option><option>EG-P3</option><option>Andere</option></select>
+            </div>
+            <div>
+              <label for="cat">Kategorie</label>
+              <select id="cat"></select>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="freq">Wie oft?</label>
+              <select id="freq"><option value="">–</option><option>Täglich</option><option>Wöchentlich</option><option>Monatlich</option><option>Selten</option></select>
+            </div>
+            <div>
+              <label for="lost">Zeitaufwand</label>
+              <select id="lost"><option value="">–</option><option>&lt; 15 Min</option><option>15–60 Min</option><option>1–3 Std</option><option>&gt; 3 Std</option></select>
+            </div>
+          </div>
+          <label for="author">Dein Name (leer = anonym)</label>
+          <input id="author" maxlength="60" placeholder="anonym">
+        </details>
+
+        <div class="warnbox">🔒 Bitte keine vertraulichen Details (Projektnamen, Kundendaten, Zahlen) eintragen.</div>
+        <button type="submit" class="btn btn-full" id="submitBtn">Idee speichern</button>
+        <div id="formMsg" class="hint" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <!-- Liste -->
+    <section aria-labelledby="lTitle">
+      <h2 id="lTitle">Alle Ideen</h2>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="🔎 Suchen…" aria-label="Ideen durchsuchen">
+        <select id="sort" aria-label="Sortierung">
+          <option value="votes">Meiste Stimmen</option>
+          <option value="new">Neueste</option>
+          <option value="comments">Meiste Kommentare</option>
+        </select>
+        <select id="fDept" aria-label="Abteilung filtern"><option value="">Alle Abteilungen</option><option>EG-P2</option><option>EG-P3</option><option>Andere</option></select>
+        <select id="fCat" aria-label="Kategorie filtern"></select>
+        <select id="fStatus" aria-label="Status filtern">
+          <option value="">Alle Status</option><option>Neu</option><option>In Prüfung</option><option>Umgesetzt</option><option>Nicht machbar</option>
+        </select>
+        <button type="button" class="btn-ghost" id="csvBtn">⬇ CSV</button>
+      </div>
+      <div id="list" aria-live="polite"><div class="empty">Lade Ideen…</div></div>
+    </section>
+  </div>
+  <div id="toast" role="status"></div>
+</main>
+
+<footer>
+  KI-Ideenbox EG-P · Prototyp ·
+  <button type="button" id="adminBtn">Admin</button>
+</footer>
+
+<script>
+(function(){
+  // ========= KONFIGURATION =========
+  const SUPABASE_URL = "https://<scrubbed-url-domain>";
+  const SUPABASE_KEY = "sb_publishable_LK9OLOfWC0KaT3sNB0jJHw_ocghR6j7"; // publishable = öffentlich erlaubt
+  // =================================
+
+  const CATS = ["Dokumentation","E-Mail & Kommunikation","Recherche","Excel & Daten","CAD & Konstruktion",
+                "Meetings & Protokolle","Abstimmung & Freigaben","Prüfen & Vergleichen","Sonstiges"];
+  const INSPO = ["Protokoll schreiben","Daten aus PDFs abtippen","Infos in vielen Ordnern suchen",
+                 "Gleiche E-Mails immer wieder","Excel-Listen abgleichen","Präsentation zusammenbauen",
+                 "Normen/Vorgaben nachschlagen","Änderungen in Zeichnungen vergleichen"];
+
+  const $ = id => document.getElementById(id);
+  let ideas = [], votes = [], comments = [], adminPin = null;
+  const openComments = new Set();
+
+  // Voter-ID pro Browser
+  let voterId = localStorage.getItem("ki_voter_id");
+  if(!voterId){ voterId = "v_" + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("ki_voter_id", voterId); }
+  const savedName = localStorage.getItem("ki_name"); if(savedName) $("author").value = savedName;
+
+  // UI-Grundlagen
+  $("cat").innerHTML = '<option value="">–</option>' + CATS.map(c=>`<option>${c}</option>`).join("");
+  $("fCat").innerHTML = '<option value="">Alle Kategorien</option>' + CATS.map(c=>`<option>${c}</option>`).join("");
+  $("inspo").innerHTML = INSPO.map(t=>`<button type="button" class="chip">${t}</button>`).join("");
+  $("inspo").addEventListener("click", e=>{
+    if(e.target.classList.contains("chip")){
+      if(!$("title").value.trim()) $("title").value = e.target.textContent;
+      $("problem").focus(); checkSimilar();
+    }
+  });
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3000); }
+
+  // ---------- Supabase REST ----------
+  async function api(path, opts={}){
+    const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({ "apikey": SUPABASE_KEY, "Content-Type":"application/json" }, opts.headers||{}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    if(!res.ok){ let t=""; try{t=await res.text();}catch(_){} throw new Error(res.status + " " + t); }
+    if(res.status === 204) return null;
+    const txt = await res.text(); return txt ? JSON.parse(txt) : null;
+  }
+
+  async function load(){
+    try{
+      [ideas, votes, comments] = await Promise.all([
+        api("ki_ideas?select=*&order=created_at.desc"),
+        api("ki_votes?select=idea_id,voter_id"),
+        api("ki_comments?select=*&order=created_at.asc")
+      ]);
+      render();
+    }catch(err){
+      console.error(err);
+      $("list").innerHTML = `<div class="empty">⚠️ Verbindung zur Datenbank fehlgeschlagen.<br><small>${esc(err.message).slice(0,200)}</small></div>`;
+    }
+  }
+
+  // ---------- Rendering ----------
+  function counts(){
+    const v={}, mine=new Set(), c={};
+    votes.forEach(x=>{ v[x.idea_id]=(v[x.idea_id]||0)+1; if(x.voter_id===voterId) mine.add(x.idea_id); });
+    comments.forEach(x=>{ c[x.idea_id]=(c[x.idea_id]||0)+1; });
+    return {v,mine,c};
+  }
+
+  function render(){
+    const {v,mine,c} = counts();
+    $("stIdeas").textContent = ideas.length;
+    $("stVotes").textContent = votes.length;
+    $("stDone").textContent = ideas.filter(i=>i.status==="Umgesetzt").length;
+
+    const q = $("search").value.trim().toLowerCase();
+    const fd = $("fDept").value, fc = $("fCat").value, fs = $("fStatus").value, sort = $("sort").value;
+    let list = ideas.filter(i=>{
+      if(fd && i.department!==fd) return false;
+      if(fc && i.category!==fc) return false;
+      if(fs && i.status!==fs) return false;
+      if(q && !(`${i.title} ${i.problem} ${i.ki_idea||""} ${i.author||""}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    list.sort((a,b)=>{
+      if(sort==="votes") return (v[b.id]||0)-(v[a.id]||0) || new Date(b.created_at)-new Date(a.created_at);
+      if(sort==="comments") return (c[b.id]||0)-(c[a.id]||0) || (v[b.id]||0)-(v[a.id]||0);
+      return new Date(b.created_at)-new Date(a.created_at);
+    });
+
+    if(!list.length){
+      $("list").innerHTML = `<div class="empty">${ideas.length ? "Keine Treffer für diesen Filter." : "Noch keine Ideen – sei die/der Erste! 🚀"}</div>`;
+      return;
+    }
+
+    $("list").innerHTML = list.map(i=>{
+      const voted = mine.has(i.id);
+      const cs = comments.filter(x=>x.idea_id===i.id);
+      const d = new Date(i.created_at).toLocaleDateString("de-DE");
+      return `<article class="idea" id="idea-${i.id}">
+        <div class="vote">
+          <b>${v[i.id]||0}</b>
+          <button type="button" class="${voted?"voted":""}" data-vote="${i.id}" ${voted?"disabled":""} aria-label="Hab ich auch">
+            ${voted?"✓ Dabei":"👍 Hab ich<br>auch!"}
+          </button>
+        </div>
+        <div>
+          <h3>${esc(i.title)}</h3>
+          <div class="meta">
+            <span class="tag status s-${({"Neu":"neu","In Prüfung":"pruefung","Umgesetzt":"umgesetzt","Nicht machbar":"nein"})[i.status]||"neu"}">${esc(i.status)}</span>
+            ${i.department?`<span class="tag">${esc(i.department)}</span>`:""}
+            ${i.category?`<span class="tag">${esc(i.category)}</span>`:""}
+            ${i.frequency?`<span class="tag">🔁 ${esc(i.frequency)}</span>`:""}
+            ${i.time_lost?`<span class="tag">⏱ ${esc(i.time_lost)}</span>`:""}
+          </div>
+          <div class="lbl">Problem</div><div class="txt">${esc(i.problem)}</div>
+          ${i.ki_idea?`<div class="lbl">KI-Idee</div><div class="txt">${esc(i.ki_idea)}</div>`:""}
+          <div class="foot">
+            <span>${esc(i.author||"anonym")} · ${d}</span>
+            <button type="button" class="btn-ghost" data-toggle="${i.id}">💬 ${cs.length} Kommentar${cs.length===1?"":"e"}</button>
+          </div>
+          <div class="comments" id="c-${i.id}" style="display:${openComments.has(i.id)?"block":"none"}">
+            ${cs.map(x=>`<div class="comment"><b>${esc(x.author||"anonym")}</b> · ${new Date(x.created_at).toLocaleDateString("de-DE")}<br>${esc(x.body)}</div>`).join("") || '<div class="hint">Noch keine Kommentare.</div>'}
+            <form class="cform" data-cform="${i.id}">
+              <input maxlength="1000" placeholder="Ergänzung, Beispiel, Idee…" aria-label="Kommentar" required>
+              <button type="submit" class="btn">Senden</button>
+            </form>
+          </div>
+          <div class="admin">
+            <select data-status="${i.id}" aria-label="Status ändern">
+              ${["Neu","In Prüfung","Umgesetzt","Nicht machbar"].map(s=>`<option ${s===i.status?"selected":""}>${s}</option>`).join("")}
+            </select>
+            <button type="button" class="btn-ghost" data-del="${i.id}">🗑 Löschen</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  // ---------- Ähnliche Ideen ----------
+  const STOP = new Set("der die das und oder ist sind ein eine einen mit für von zu im in am auf bei es ich wir man nicht immer sehr auch noch wie was".split(" "));
+  const words = s => (s||"").toLowerCase().replace(/[^a-zäöüß0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3 && !STOP.has(w));
+  function checkSimilar(){
+    const w = new Set(words($("title").value + " " + $("problem").value));
+    const box = $("similar");
+    if(w.size<1){ box.style.display="none"; return; }
+    const hits = ideas.map(i=>{
+      const iw = words(i.title+" "+i.problem); let s=0; iw.forEach(x=>{ if(w.has(x)) s++; });
+      return {i,s};
+    }).filter(x=>x.s>=1).sort((a,b)=>b.s-a.s).slice(0,3);
+    if(!hits.length){ box.style.display="none"; return; }
+    box.innerHTML = "🤝 Ähnliche Ideen gibt es schon – vielleicht einfach mitvoten?<ul>" +
+      hits.map(h=>`<li><a data-jump="${h.i.id}">${esc(h.i.title)}</a></li>`).join("") + "</ul>";
+    box.style.display="block";
+  }
+  let simT; ["title","problem"].forEach(id=>$(id).addEventListener("input",()=>{ clearTimeout(simT); simT=setTimeout(checkSimilar,300); }));
+  $("similar").addEventListener("click", e=>{
+    const id = e.target.dataset.jump; if(!id) return;
+    $("search").value=""; $("fDept").value=""; $("fCat").value=""; $("fStatus").value=""; render();
+    const el = $("idea-"+id); if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.add("highlight"); setTimeout(()=>el.classList.remove("highlight"),2500); }
+  });
+
+  // ---------- Idee speichern ----------
+  $("ideaForm").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const title=$("title").value.trim(), problem=$("problem").value.trim();
+    if(title.length<3 || problem.length<3){ $("formMsg").textContent="Bitte Titel und Problem ausfüllen (mind. 3 Zeichen)."; return; }
+    const author=$("author").value.trim();
+    if(author) localStorage.setItem("ki_name", author);
+    $("submitBtn").disabled=true; $("formMsg").textContent="Speichere…";
+    try{
+      const row = { title, problem, ki_idea:$("kiIdea").value.trim()||null, department:$("dept").value||null,
+        category:$("cat").value||null, frequency:$("freq").value||null, time_lost:$("lost").value||null, author:author||null };
+      const r = await api("ki_ideas", {method:"POST", body:row, headers:{Prefer:"return=representation"}});
+      if(r && r[0]){ ideas.unshift(r[0]); await api("ki_votes",{method:"POST",body:{idea_id:r[0].id,voter_id:voterId}}).then(()=>votes.push({idea_id:r[0].id,voter_id:voterId})).catch(()=>{}); }
+      ["title","problem","kiIdea"].forEach(id=>$(id).value="");
+      $("similar").style.display="none"; $("formMsg").textContent=""; render(); toast("✅ Danke! Idee gespeichert.");
+    }catch(err){ console.error(err); $("formMsg").textContent="⚠️ Speichern fehlgeschlagen. Bitte später nochmal."; }
+    $("submitBtn").disabled=false;
+  });
+
+  // ---------- Liste: Vote / Kommentare / Admin ----------
+  $("list").addEventListener("click", async e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.vote){
+      const id=+b.dataset.vote; b.disabled=true;
+      try{ await api("ki_votes",{method:"POST",body:{idea_id:id,voter_id:voterId}}); votes.push({idea_id:id,voter_id:voterId}); render(); toast("👍 Stimme gezählt"); }
+      catch(err){ if(String(err.message).startsWith("409")){ votes.push({idea_id:id,voter_id:voterId}); render(); } else { b.disabled=false; toast("⚠️ Abstimmen fehlgeschlagen"); } }
+    }
+    if(b.dataset.toggle){
+      const id=+b.dataset.toggle; openComments.has(id)?openComments.delete(id):openComments.add(id);
+      $("c-"+id).style.display = openComments.has(id)?"block":"none";
+    }
+    if(b.dataset.del && adminPin){
+      if(!confirm("Diese Idee wirklich löschen?")) return;
+      const ok = await api("rpc/ki_delete_idea",{method:"POST",body:{p_id:+b.dataset.del,p_pin:adminPin}}).catch(()=>false);
+      if(ok){ toast("Gelöscht"); load(); } else toast("⚠️ Nicht erlaubt");
+    }
+  });
+  $("list").addEventListener("submit", async e=>{
+    const f = e.target.closest("form[data-cform]"); if(!f) return;
+    e.preventDefault();
+    const inp=f.querySelector("input"), body=inp.value.trim(); if(!body) return;
+    const id=+f.dataset.cform; const author=localStorage.getItem("ki_name")||null;
+    try{
+      const r = await api("ki_comments",{method:"POST",body:{idea_id:id,body,author},headers:{Prefer:"return=representation"}});
+      if(r&&r[0]) comments.push(r[0]); openComments.add(id); render(); toast("💬 Kommentar gespeichert");
+    }catch(err){ toast("⚠️ Kommentar fehlgeschlagen"); }
+  });
+  $("list").addEventListener("change", async e=>{
+    const s=e.target.closest("select[data-status]"); if(!s||!adminPin) return;
+    const ok = await api("rpc/ki_set_status",{method:"POST",body:{p_id:+s.dataset.status,p_status:s.value,p_pin:adminPin}}).catch(()=>false);
+    if(ok){ toast("Status geändert"); load(); } else toast("⚠️ Nicht erlaubt");
+  });
+
+  // ---------- Filter ----------
+  ["search","sort","fDept","fCat","fStatus"].forEach(id=>$(id).addEventListener("input",render));
+
+  // ---------- CSV ----------
+  $("csvBtn").addEventListener("click", ()=>{
+    const {v,c}=counts();
+    const head=["ID","Datum","Titel","Problem","KI-Idee","Abteilung","Kategorie","Häufigkeit","Zeitaufwand","Name","Status","Stimmen","Kommentare"];
+    const q=x=>`"${String(x??"").replace(/"/g,'""')}"`;
+    const rows=ideas.map(i=>[i.id,new Date(i.created_at).toLocaleDateString("de-DE"),i.title,i.problem,i.ki_idea,i.department,i.category,i.frequency,i.time_lost,i.author||"anonym",i.status,v[i.id]||0,c[i.id]||0].map(q).join(";"));
+    const blob=new Blob(["\ufeff"+[head.map(q).join(";"),...rows].join("\n")],{type:"text/csv;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="KI-Ideen_EG-P.csv"; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  // ---------- Admin ----------
+  $("adminBtn").addEventListener("click", async ()=>{
+    if(adminPin){ adminPin=null; document.body.classList.remove("is-admin"); toast("Admin-Modus aus"); return; }
+    const pin = prompt("Admin-PIN:"); if(!pin) return;
+    const ok = await api("rpc/ki_check_pin",{method:"POST",body:{p_pin:pin}}).catch(()=>false);
+    if(ok){ adminPin=pin; document.body.classList.add("is-admin"); toast("Admin-Modus an"); } else toast("⚠️ Falsche PIN");
+  });
+
+  load();
+  setInterval(()=>{ if(!$("list").contains(document.activeElement)) load(); }, 60000); // alle 60 s aktualisieren
+})();
+</script>
+</body>
+</html>
